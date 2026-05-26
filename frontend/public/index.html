@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAI — Smart Study Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="ti ti-circle-check" id="toast-icon"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- MODAL OVERLAY -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add Resource</div>
+      <button class="icon-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- PDF PREVIEW MODAL -->
+<div class="modal-overlay" id="pdf-overlay">
+  <div class="modal modal-wide" id="pdf-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="pdf-title">Notes PDF Preview</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-outline" id="pdf-download-btn" onclick="downloadPDF()"><i class="ti ti-download"></i> Download PDF</button>
+        <button class="icon-btn" onclick="closePDFModal()"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+    <div class="modal-body" id="pdf-preview-body" style="padding:0;"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: SIGNUP ===== -->
+<div class="page" id="page-signup" style="display:flex;">
+  <div class="auth-wrap">
+    <div class="brand">
+      <div class="brand-icon"><i class="ti ti-brain"></i></div>
+      <span class="brand-name">Study<em>AI</em></span>
+    </div>
+    <div class="card auth-card">
+      <h2 class="card-title">Create your account</h2>
+      <p class="card-sub">AI-powered study scheduling + resource notes in seconds.</p>
+
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" id="su-name" placeholder="Srinivasa Rao">
+        <span class="ferr" id="ferr-su-name">Please enter your name.</span>
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="su-email" placeholder="name@example.com">
+        <span class="ferr" id="ferr-su-email">Enter a valid email like name@domain.com</span>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="su-pass" placeholder="Min. 8 characters" oninput="checkStrength(this.value)">
+          <button class="pw-eye" onclick="togglePw('su-pass',this)"><i class="ti ti-eye"></i></button>
+        </div>
+        <div class="strength-bars">
+          <div class="sbar" id="sbar1"></div>
+          <div class="sbar" id="sbar2"></div>
+          <div class="sbar" id="sbar3"></div>
+          <div class="sbar" id="sbar4"></div>
+        </div>
+        <span class="strength-lbl" id="strength-lbl">Enter password</span>
+        <span class="ferr" id="ferr-su-pass">Password must be at least 8 characters.</span>
+      </div>
+      <div class="field">
+        <label>Confirm password</label>
+        <div class="pw-wrap">
+          <input type="password" id="su-conf" placeholder="Repeat password">
+          <button class="pw-eye" onclick="togglePw('su-conf',this)"><i class="ti ti-eye"></i></button>
+        </div>
+        <span class="ferr" id="ferr-su-conf">Passwords do not match.</span>
+      </div>
+      <button class="btn-primary" onclick="doSignup()">Create account</button>
+      <p class="switch-link">Already have an account? <a onclick="showPage('page-login')">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: LOGIN ===== -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="brand">
+      <div class="brand-icon"><i class="ti ti-brain"></i></div>
+      <span class="brand-name">Study<em>AI</em></span>
+    </div>
+    <div class="card auth-card">
+      <h2 class="card-title">Welcome back</h2>
+      <p class="card-sub">Sign in to continue your learning journey.</p>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="li-email" placeholder="name@example.com">
+        <span class="ferr" id="ferr-li-email">Enter a valid email.</span>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="li-pass" placeholder="Your password">
+          <button class="pw-eye" onclick="togglePw('li-pass',this)"><i class="ti ti-eye"></i></button>
+        </div>
+        <span class="ferr" id="ferr-li-pass">Password must be at least 8 characters.</span>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign in</button>
+      <p class="switch-link">New here? <a onclick="showPage('page-signup')">Create account</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+<div class="page" id="page-dashboard">
+  <div class="sidebar">
+    <div class="brand sidebar-brand">
+      <div class="brand-icon sm"><i class="ti ti-brain"></i></div>
+      <span class="brand-name">Study<em>AI</em></span>
+    </div>
+    <nav class="sidenav">
+      <a class="navlink active" onclick="setTab('tab-schedule')" id="nav-schedule">
+        <i class="ti ti-calendar"></i> Schedule
+      </a>
+      <a class="navlink" onclick="setTab('tab-resources')" id="nav-resources">
+        <i class="ti ti-link"></i> Resources
+      </a>
+      <a class="navlink" onclick="setTab('tab-progress')" id="nav-progress">
+        <i class="ti ti-chart-bar"></i> Progress
+      </a>
+    </nav>
+    <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Sign out</button>
+  </div>
+
+  <div class="main-area">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Schedule</div>
+        <div class="topbar-sub" id="topbar-sub">Your AI-powered study plan</div>
+      </div>
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">S</div>
+        <span id="user-display">Srinu</span>
+      </div>
+    </div>
+
+    <!-- TAB: SCHEDULE -->
+    <div class="tab-content" id="tab-schedule">
+      <div class="ai-tip" id="ai-tip">
+        <i class="ti ti-sparkles"></i>
+        <div><strong>AI Tip:</strong> You're on track! 2 lectures/day completes all 55 in 4 weeks. Focus on <span id="tip-focus">Django REST Framework</span> next — it directly applies to your projects.</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><i class="ti ti-book"></i><div class="sv" id="st-done">0</div><div class="sl">Done</div></div>
+        <div class="stat-card"><i class="ti ti-list-check"></i><div class="sv">55</div><div class="sl">Total</div></div>
+        <div class="stat-card"><i class="ti ti-flame"></i><div class="sv" id="st-streak">1</div><div class="sl">Streak</div></div>
+        <div class="stat-card"><i class="ti ti-target"></i><div class="sv" id="st-pct">0%</div><div class="sl">Progress</div></div>
+      </div>
+
+      <div class="modules-row">
+        <div class="mod-pill active" onclick="filterModule('all')" id="pill-all">All</div>
+        <div class="mod-pill" onclick="filterModule('python')" id="pill-python">🐍 Core Python</div>
+        <div class="mod-pill" onclick="filterModule('web')" id="pill-web">🌐 Web Basics</div>
+        <div class="mod-pill" onclick="filterModule('django')" id="pill-django">⚙️ Django</div>
+      </div>
+
+      <!-- THREE-COLUMN KANBAN BOARD FOR SCHEDULE -->
+      <div class="schedule-boards" id="schedule-boards">
+        <!-- Column 1: Today's Plan -->
+        <div class="board-column card" id="col-today">
+          <div class="board-header">
+            <span class="board-title">☀️ Today's Plan</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge-count" id="count-today">0</span>
+              <button class="icon-btn sm" onclick="openAddScheduleModal('today')" title="Schedule a lecture for today" style="width:24px;height:24px;padding:0;"><i class="ti ti-plus" style="font-size:14px;"></i></button>
+            </div>
+          </div>
+          <div class="board-list" id="list-today"></div>
+        </div>
+
+        <!-- Column 2: Tomorrow's Plan -->
+        <div class="board-column card" id="col-tomorrow">
+          <div class="board-header">
+            <span class="board-title">🌅 Tomorrow's Plan</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge-count" id="count-tomorrow">0</span>
+              <button class="icon-btn sm" onclick="openAddScheduleModal('tomorrow')" title="Schedule a lecture for tomorrow" style="width:24px;height:24px;padding:0;"><i class="ti ti-plus" style="font-size:14px;"></i></button>
+            </div>
+          </div>
+          <div class="board-list" id="list-tomorrow"></div>
+        </div>
+
+        <!-- Column 3: Remaining Syllabus -->
+        <div class="board-column card" id="col-remaining">
+          <div class="board-header">
+            <span class="board-title">📚 Remaining Syllabus</span>
+            <span class="badge-count" id="count-remaining">0</span>
+          </div>
+          <div class="board-list" id="list-remaining"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: RESOURCES -->
+    <div class="tab-content hidden" id="tab-resources">
+      <div class="resources-header">
+        <div class="section-label">Saved resources</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary sm" onclick="openAddResource()">
+            <i class="ti ti-plus"></i> Add resource link
+          </button>
+          <button class="btn-outline" onclick="openAddFile()" style="padding: 6px 12px; font-size: 13px;">
+            <i class="ti ti-upload"></i> Add file
+          </button>
+        </div>
+      </div>
+
+      <div class="resources-grid" id="resources-grid">
+        <div class="empty-state" id="resources-empty">
+          <i class="ti ti-link"></i>
+          <p>No resources yet. Add a link to get AI-generated notes + PDF.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: PROGRESS -->
+    <div class="tab-content hidden" id="tab-progress">
+      <div class="progress-page">
+        <div class="prog-module-card">
+          <div class="prog-mod-header">
+            <span>🐍 Core Python</span>
+            <span id="prog-py-txt">0 / 28</span>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" id="prog-py" style="width:0%"></div></div>
+        </div>
+        <div class="prog-module-card">
+          <div class="prog-mod-header">
+            <span>🌐 Web Basics</span>
+            <span id="prog-web-txt">0 / 4</span>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar prog-web" id="prog-web" style="width:0%"></div></div>
+        </div>
+        <div class="prog-module-card">
+          <div class="prog-mod-header">
+            <span>⚙️ Django</span>
+            <span id="prog-dj-txt">0 / 23</span>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar prog-dj" id="prog-dj" style="width:0%"></div></div>
+        </div>
+        <div class="card" style="padding:1.5rem;">
+          <div class="section-label" style="margin-bottom:1rem;">Overall completion</div>
+          <div class="big-pct" id="big-pct">0%</div>
+          <div class="prog-bar-wrap" style="margin-top:1rem;"><div class="prog-bar" id="prog-total" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
